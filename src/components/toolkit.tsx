@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { SKILLS_DATA } from "@/lib/portfolio-data";
+import { stopIndex } from "@/lib/stops";
 import { getWorld } from "@/lib/world-bus";
 
 /** The readable twin of the lanterns. Pointing at a group lights that group on the lake. */
 export function Toolkit() {
   const [pinned, setPinned] = useState<number | null>(null);
-  const light = (g: number | null) => getWorld()?.highlight(g);
+  const light = (g: number | null) => getWorld()?.highlight(stopIndex("toolkit"), g);
   return (
     <ul className="kit" onPointerLeave={() => light(pinned)}>
       {SKILLS_DATA.map((g, i) => (

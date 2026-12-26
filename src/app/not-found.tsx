@@ -6,7 +6,7 @@ export default function NotFound() {
       <h1>Lost in the fog</h1>
       <p>There is no page at this address.</p>
       <Link className="press" href="/">
-        Back to the lake
+        Back to the start
       </Link>
     </div>
   );

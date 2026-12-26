@@ -21,7 +21,7 @@ const text = localFont({
 const SITE = "https://personal-portfolio-charanadithya.vercel.app";
 const title = "Charan Adithya, product engineer and AI/ML developer";
 const description =
-  "The work of Charan Adithya, a CS and AI student building real-time systems, LLM infrastructure and machine learning pipelines. Told as a walk around a lake over one full day.";
+  "The work of Charan Adithya, a CS and AI student building real-time web apps, natural language search, computer vision and LLM infrastructure. Each project has a 3D world of its own.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title,
     description,
     siteName: "Charan Adithya",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "The name Charan Adithya in giant letters standing in a lake at sunset" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "The name Charan Adithya in giant letters standing in a mountain lake" }],
   },
   twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
 };

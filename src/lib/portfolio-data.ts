@@ -109,7 +109,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "WebSockets",
       "Postgres CDC",
     ],
-    githubUrl: "https://github.com/cax6505/IPL-Auction-simulator",
+    githubUrl: "https://github.com/cax6505/DraftForge",
   },
   {
     title: "ModelRoute — LLM Routing Engine & API Gateway",
@@ -129,6 +129,28 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "Ollama",
     ],
     githubUrl: "https://github.com/cax6505/ModelRoute",
+  },
+  {
+    title: "HalfSpace — Natural Language Search for Football",
+    slug: "halfspace",
+    repoKey: "halfspace",
+    description:
+      "NLP search and scouting over StatsBomb open data: an LLM parses a sentence into six validated filters, then pgvector and full-text results are fused and reranked.",
+    longDescription:
+      "Built a FastAPI retrieval service that parses questions into validated filters, runs vector and Postgres full-text search in parallel, merges ranks with reciprocal rank fusion and reranks with a cross-encoder. A five-step LangGraph workflow writes scouting reports and drops claims without evidence. Includes a PyTorch transformer that embeds possession sequences with contrastive learning. Retrieval accuracy has not been measured yet.",
+    tech: ["Python", "FastAPI", "PyTorch", "LangGraph", "pgvector", "Redis", "Next.js"],
+    githubUrl: "https://github.com/cax6505/HalfSpace",
+  },
+  {
+    title: "Malaria Cell Detection — DANet Reproduction",
+    slug: "malaria-cells",
+    repoKey: "malaria",
+    description:
+      "Computer vision: retrained a dilated attention network on 27,558 NIH cell images and reached 97.59% test accuracy, within 0.4 points of the paper. Grad-CAM audit found the model often looks at image corners.",
+    longDescription:
+      "Reproduced DANet-S in PyTorch after fixing two bugs in the official code. Reported bootstrap confidence intervals, a corrected ROC-AUC of 0.996 and a Grad-CAM audit, then tested a circular mask with stain augmentation (97.37% on masked inputs). Results are for a cell-level split and say nothing about unseen patients.",
+    tech: ["Python", "PyTorch", "CNN", "Attention", "Grad-CAM"],
+    githubUrl: "https://github.com/cax6505/Malaria-cell-detection",
   },
   {
     title: "Predictive Sales Analytics Engine",
@@ -181,7 +203,7 @@ export interface SkillGroup {
 export const SKILLS_DATA: SkillGroup[] = [
   {
     category: "Languages",
-    items: ["TypeScript", "JavaScript", "Python", "SQL"],
+    items: ["TypeScript", "JavaScript", "Python", "Java", "SQL"],
   },
   {
     category: "Frameworks",
@@ -190,6 +212,8 @@ export const SKILLS_DATA: SkillGroup[] = [
       "Next.js",
       "Node.js",
       "Express.js",
+      "FastAPI",
+      "Spring Boot",
       "Tailwind CSS",
     ],
   },
@@ -219,15 +243,15 @@ export const SKILLS_DATA: SkillGroup[] = [
   },
   {
     category: "Machine Learning",
-    items: [
-      "Pandas",
-      "TensorFlow",
-      "Scikit-Learn",
-      "CNN",
-      "Transfer Learning",
-      "Groq & Gemini APIs",
-      "Ollama",
-    ],
+    items: ["PyTorch", "TensorFlow", "Scikit-Learn", "Pandas", "Transfer Learning"],
+  },
+  {
+    category: "NLP & LLMs",
+    items: ["TF-IDF", "Embeddings", "Hybrid Search", "LangGraph", "Groq & Gemini APIs", "Ollama"],
+  },
+  {
+    category: "Computer Vision",
+    items: ["CNN", "Attention", "EfficientNet", "Grad-CAM"],
   },
 ];
 

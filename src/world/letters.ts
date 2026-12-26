@@ -1,4 +1,4 @@
-import { Color, ExtrudeGeometry, Group, Mesh, ShaderMaterial, ShapePath } from "three";
+import { Color, ExtrudeGeometry, Group, Material, Mesh, ShaderMaterial, ShapePath } from "three";
 import { COMMON, U } from "./glsl";
 import data from "./letterforms.json";
 
@@ -48,7 +48,7 @@ export interface Letter {
   x: number;
 }
 
-/** A word built from extruded letters that stand in the lake and can be nudged one at a time. */
+/** A word built from extruded letters. It stands in the lake, or on solid ground when given its own materials. */
 export class Word {
   group = new Group();
   letters: Letter[] = [];
@@ -57,7 +57,7 @@ export class Word {
   private lines: string[] = [];
   private mat: ShaderMaterial;
 
-  constructor(private text: string, private wrap: string[], private maxWidth = 15.2, private maxScale = 4.6, private shift = 0) {
+  constructor(private text: string, private wrap: string[], private maxWidth = 15.2, private maxScale = 4.6, private shift = 0, private solid?: Material[]) {
     this.mat = new ShaderMaterial({
       uniforms: { ...U, uCol: { value: new Color() }, uSide: { value: new Color() } },
       vertexShader: `varying vec3 vW,vN,vO; void main(){ vO=normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`,
@@ -97,7 +97,8 @@ export class Word {
       lines.forEach((line, li) => {
         for (const ch of line) {
           if (ch === " ") continue;
-          const mesh = new Mesh(glyphGeometry(ch), this.mat);
+          const mesh = new Mesh<ExtrudeGeometry, Material | Material[]>(glyphGeometry(ch), this.solid ?? this.mat);
+          mesh.castShadow = mesh.receiveShadow = !!this.solid;
           mesh.userData.line = li;
           this.group.add(mesh);
           this.letters.push({ mesh, lift: 0, vel: 0, x: 0 });
@@ -119,7 +120,7 @@ export class Word {
     const s = Math.min(...scales);
     this.height = 0;
     for (let li = lines.length - 1; li >= 0; li--) {
-      const y = li === lines.length - 1 ? -0.035 * s : this.height + 0.1 * s;
+      const y = li === lines.length - 1 ? (this.solid ? 0 : -0.035 * s) : this.height + 0.1 * s;
       this.height = y + CAP * s;
       let x = (-widths[li] * s) / 2;
       const line = lines[li];
@@ -133,7 +134,7 @@ export class Word {
         }
         const L = this.letters[k++];
         const adv = (glyphs[ch].ha / UPM + track + (kern[line.slice(i, i + 2)] ?? 0) / UPM) * s;
-        L.mesh.scale.set(s, s, s * 0.9);
+        L.mesh.scale.set(s, s, s * (this.solid ? 1.15 : 0.9));
         L.mesh.position.set(x, y, -0.08 * s);
         L.mesh.userData.y = y;
         L.x = x + adv / 2;
@@ -156,7 +157,7 @@ export class Word {
       const want = hover === null ? 0 : 0.34 * Math.exp(-Math.pow((hover - L.x) / 0.85, 2));
       L.vel += ((want - L.lift) * 60 - L.vel * 7) * dt;
       L.lift += L.vel * dt;
-      const bob = Math.sin(t * 0.7 + i * 0.6) * 0.018;
+      const bob = this.solid ? 0 : Math.sin(t * 0.7 + i * 0.6) * 0.018;
       L.mesh.position.y = L.mesh.userData.y - (1 - e) * depth + L.lift + bob;
       L.mesh.rotation.x = -L.lift * 0.12;
     }
