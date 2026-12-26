@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { MonumentNote } from "@/components/monument-note";
 import { Toolkit } from "@/components/toolkit";
+import { MoreWork } from "@/components/more-work";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { CONTACT_DATA, HERO_DATA } from "@/lib/portfolio-data";
-import { STOPS } from "@/lib/stops";
+import { STOPS, stopIndex } from "@/lib/stops";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -17,11 +19,11 @@ export default function Home() {
         <h1 className="world-title">{HERO_DATA.name}</h1>
         <div className="stop-foot">
           <p className="copy">
-            Product engineer and AI/ML developer. I&apos;m studying computer science and AI at Newton School of Technology.
+            Product engineer and AI/ML developer. I build real-time web apps, and I work in natural language processing and computer vision.
           </p>
-          <a className="press" href="#draftforge">
+          <Link className="press" href="/#draftforge">
             See the work
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -32,20 +34,38 @@ export default function Home() {
           </h2>
           <div className="stop-foot">
             <div className="copy">
+              <p className="field">{c.field}</p>
               <p>{c.blurb}</p>
               <p className="links">
                 <Link href={`/projects/${c.slug}`}>
                   Read the case study<span className="sr"> for {c.title}</span>
                 </Link>
+                {c.live && (
+                  <a href={c.live} target="_blank" rel="noopener noreferrer">
+                    Live app<span className="sr"> for {c.title}</span>
+                  </a>
+                )}
                 <a href={c.repo} target="_blank" rel="noopener noreferrer">
                   Source<span className="sr"> for {c.title} on GitHub</span>
                 </a>
               </p>
             </div>
             <MonumentNote stop={c.stop} hint={c.hint} action={c.action} />
+            <Link className="shot" href={`/projects/${c.slug}`} tabIndex={-1} aria-hidden="true">
+              <Image src={c.image.src} width={c.image.width} height={c.image.height} alt="" sizes="(max-width: 60rem) 92vw, 20rem" style={{ objectPosition: c.image.focus }} />
+            </Link>
           </div>
         </section>
       ))}
+
+      <section className="stop" id="more" data-stop aria-labelledby="more-title">
+        <h2 className="world-title" id="more-title">
+          More work
+        </h2>
+        <div className="stop-foot">
+          <MoreWork stop={stopIndex("more")} />
+        </div>
+      </section>
 
       <section className="stop" id="toolkit" data-stop aria-labelledby="toolkit-title">
         <h2 className="world-title" id="toolkit-title">
@@ -75,6 +95,18 @@ export default function Home() {
               </ul>
             </div>
             <div>
+              <h3>Machine learning</h3>
+              <p>
+                <strong>Natural language</strong>
+                <br />
+                Query parsing, hybrid search and agent workflows in <Link href="/projects/halfspace">HalfSpace</Link>, model routing in <Link href="/projects/modelroute">ModelRoute</Link>.
+              </p>
+              <p>
+                <strong>Computer vision</strong>
+                <br />A <Link href="/projects/malaria-cells">malaria detector</Link> reproduced and audited in PyTorch, and a skin tone classifier built on EfficientNet.
+              </p>
+            </div>
+            <div>
               <h3>Recognition</h3>
               <p>
                 <strong>Amazon ML Summer School</strong>
@@ -85,8 +117,6 @@ export default function Home() {
                 <strong>StealthFire Hackathon, 3rd of 25 teams</strong>
                 <br />A QR-based digital student ID that solves the lost card problem.
               </p>
-            </div>
-            <div>
               <h3>Education</h3>
               <p>
                 <strong>B.Tech, Computer Science and AI</strong>

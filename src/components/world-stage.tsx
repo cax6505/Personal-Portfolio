@@ -4,15 +4,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { SKILLS_DATA } from "@/lib/portfolio-data";
-import { STOPS, clockAt } from "@/lib/stops";
+import { STOPS, stopIndex } from "@/lib/stops";
 import { actOn, publishWorld } from "@/lib/world-bus";
 import type { World } from "@/world/engine";
 
 const INTERACTIVE = "a,button,input,textarea,select,label,[role=dialog],[data-solid]";
+/** Waits for something, but never so long that the loader gets stuck. */
+const atMost = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
- * Owns the canvas. It lives in the root layout so the lake survives navigation:
+ * Owns the canvas. It lives in the root layout so the scene survives navigation:
  * opening a case study moves the camera instead of loading a new page.
  */
 export function WorldStage() {
@@ -23,10 +25,13 @@ export function WorldStage() {
   const viaHistory = useRef(false);
   const [state, setState] = useState<"loading" | "ready" | "off">("loading");
 
-  // Scroll position -> where we are around the lake
+  // Scroll position -> where we are
   useEffect(() => {
     const f = () => {
       viaHistory.current = true;
+      // The router ignores history entries it didn't make, such as a hash typed by hand. Going back
+      // to one from another page would change the address and nothing else, so load it properly.
+      if (!history.state && location.pathname !== pathRef.current) location.reload();
     };
     window.addEventListener("popstate", f);
     return () => window.removeEventListener("popstate", f);
@@ -39,7 +44,7 @@ export function WorldStage() {
     pathRef.current = path;
     const root = document.documentElement;
     const study = CASE_STUDIES.find((c) => path === `/projects/${c.slug}`);
-    const fixedStop = study?.stop ?? (path === "/" ? null : 6);
+    const fixedStop = study?.stop ?? (path === "/" ? null : stopIndex("about"));
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"));
     const sheet = document.querySelector<HTMLElement>("[data-sheet]");
     let current = -1;
@@ -54,10 +59,11 @@ export function WorldStage() {
         root.style.setProperty("--deep", s.deep);
         root.style.setProperty("--accent", s.accent);
         root.style.setProperty("--sky", s.sky);
+        // Light header text needs shade behind it: some scenes put lamps right there
+        root.style.setProperty("--veil", parseInt(s.ink.slice(1, 3), 16) > 128 ? "1" : "0");
         root.dataset.at = s.id;
         window.dispatchEvent(new CustomEvent("stop:change", { detail: near }));
       }
-      window.dispatchEvent(new CustomEvent("clock", { detail: clockAt(p) }));
     };
 
     const update = () => {
@@ -65,7 +71,7 @@ export function WorldStage() {
       const y = window.scrollY;
       if (fixedStop !== null) {
         world.current?.setProgress(fixedStop);
-        // Nothing to draw once the page has covered the lake
+        // Nothing to draw once the page has covered the scene
         const top = sheet ? sheet.getBoundingClientRect().top : Infinity;
         world.current?.setPaused(top < 2);
         paint(fixedStop);
@@ -123,7 +129,7 @@ export function WorldStage() {
     };
     (async () => {
       try {
-        const [{ World }] = await Promise.all([import("@/world/engine"), document.fonts.ready]);
+        const [{ World }] = await Promise.all([import("@/world/engine"), atMost(document.fonts.ready, 5000)]);
         if (dead || !el) return;
         const labelFont = getComputedStyle(root).getPropertyValue("--font-display") || "Georgia, serif";
         const w = new World(el, {
@@ -189,10 +195,11 @@ export function WorldStage() {
     <>
       <div className="stage" aria-hidden="true">
         {state !== "off" && <canvas ref={canvas} />}
+        <div className="scrim-top" />
         <div className="scrim" />
       </div>
       <div className="loader" data-state={state} role="status">
-        <p>{state === "loading" ? "Loading the lake" : ""}</p>
+        <p>{state === "loading" ? "Setting the scene" : ""}</p>
         <span />
       </div>
     </>

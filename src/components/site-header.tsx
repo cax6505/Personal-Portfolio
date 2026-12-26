@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { STOPS } from "@/lib/stops";
 
 const LINKS = [
@@ -14,17 +14,7 @@ const LINKS = [
 ];
 
 export function SiteHeader() {
-  const clock = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const f = (e: Event) => {
-      const t = (e as CustomEvent<string>).detail;
-      if (clock.current && clock.current.textContent !== t) clock.current.textContent = t;
-    };
-    window.addEventListener("clock", f);
-    return () => window.removeEventListener("clock", f);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -42,9 +32,6 @@ export function SiteHeader() {
       <Link href="/#top" className="header-name" onClick={() => setOpen(false)}>
         Charan Adithya
       </Link>
-      <p className="header-clock" aria-hidden="true">
-        <span ref={clock}>5:10 pm</span>
-      </p>
       <nav className="header-links" aria-label="Main">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href}>
@@ -82,11 +69,11 @@ export function StopRail() {
   }, []);
   if (path !== "/") return null;
   return (
-    <nav className="rail" aria-label="Stops around the lake">
+    <nav className="rail" aria-label="Sections">
       {STOPS.map((s, i) => (
-        <a key={s.id} href={`#${s.id}`} aria-current={i === now ? "true" : undefined}>
+        <Link key={s.id} href={`/#${s.id}`} aria-current={i === now ? "true" : undefined}>
           <span>{s.label}</span>
-        </a>
+        </Link>
       ))}
     </nav>
   );

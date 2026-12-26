@@ -1,0 +1,41 @@
+import { CaseStudy } from "@/components/case-study";
+import { caseMetadata } from "@/lib/case-studies";
+
+export const metadata = caseMetadata("halfspace");
+
+export default function Page({ children }) {
+  return <CaseStudy slug="halfspace">{children}</CaseStudy>;
+}
+
+## The problem
+
+Football event data is precise and hard to ask questions of. Every pass has coordinates, a time and an outcome, but a coach doesn't think in coordinates. They say “find counter-attacks down the left that end in a shot”.
+
+<ParserDemo />
+
+## From a sentence to a search
+
+A language model reads the question and fills in a strict form: phase, zone, trigger, team, competition and outcome. It may only set a filter the person mentioned, and Pydantic rejects anything that doesn't fit. What's left of the sentence is kept for searching by meaning.
+
+## Two searches, one ranking
+
+Meaning and keywords fail in different ways, so both run at once.
+
+- **Vector search** in pgvector finds sequences that are described differently but mean the same.
+- **Full-text search** in Postgres catches exact words that vectors blur.
+- **Reciprocal rank fusion** merges the two lists by position, so their scores never have to be comparable.
+- **A cross-encoder** then rereads the best candidates against the question and sorts them properly.
+
+Finished searches are cached in Redis, and each stage streams to the page as it happens.
+
+## Teaching a model what a move looks like
+
+Words only go so far. I also wrote a small PyTorch transformer that reads a possession as tokens: the event, the zone, the outcome and the time since the last touch. It learns by contrast. Two altered copies of the same move should land close together, and everything else should land further away. That gives a 256-number fingerprint, which makes “find more like this” possible.
+
+## Reports that show their evidence
+
+A scouting report goes through five steps in LangGraph: a planner, a retriever, a tactician, a critic and a verifier. Every claim has to point at real sequences. If the evidence isn't there, the verifier drops the claim.
+
+## What isn't proven yet
+
+The screenshots here use sample data, and the app labels it as sample data too. I haven't measured retrieval quality, because the test set of 100 questions still needs its answers marked by hand. The evaluation harness is ready and won't print a score until that exists.

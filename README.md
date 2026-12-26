@@ -1,17 +1,20 @@
 # Charan Adithya, portfolio
 
-One lake, one full day. Scrolling walks the camera around the water while the light goes from late afternoon to night to noon. Each project is a monument shaped by how that project works.
+A walk through eleven 3D scenes. It starts and ends at a lake, and each project in between has a place of its own, built around what the project does.
 
-| Stop | Time | What you see | Why |
-| --- | --- | --- | --- |
-| Start | 5:10 pm | The name, standing in the lake | |
-| DraftForge | 7:30 pm | A cricket ball under floodlights, ten bidders in orbit | Bids queue for a row lock, one lands at a time |
-| ModelRoute | 2:00 am | A prism splitting one beam into three | One prompt in, three providers out |
-| Predictive Sales | 6:10 am | A forest where 3 leaves in 100 are gold | A random forest looking for a 3% class |
-| SaveSpace | 11:00 am | A disk made of blocks | Blocks move when the allocation strategy changes |
-| Toolkit | 6:50 pm | Paper lanterns with a skill on each | |
-| About | 5:30 am | Fog and a paper boat | |
-| Contact | 8:00 am | The boat carries your message | It sails when the form sends |
+| Stop | What you see | Why |
+| --- | --- | --- |
+| Start | The name, standing in a lake | |
+| DraftForge | A cricket stadium at night, with the app on the big screen | It's an IPL auction. Send ten bids and one wins |
+| ModelRoute | A server room with a router in the middle | Prompts go to whichever provider is up |
+| HalfSpace | A tactics board | It turns a question into a passage of play |
+| Malaria Cells | Stained blood cells over a glass slide | The model classifies them, with real test scores |
+| Predictive Sales | A warehouse of 100 parcels | About three customers in a hundred come back |
+| SaveSpace | An open hard drive made of blocks | Blocks move when the allocation strategy changes |
+| More work | A gallery with five framed projects | Point at a project to light its frame |
+| Toolkit | Paper lanterns with a skill on each | |
+| About | Fog over the lake | |
+| Contact | A paper boat | It sails when the form sends |
 
 ## Run it
 
@@ -26,18 +29,20 @@ The contact form needs `WEB3FORMS_ACCESS_KEY` in `.env.local` (see `.env.example
 ## Where things are
 
 - `src/lib/portfolio-data.ts`: résumé facts, skills and contact details.
-- `src/lib/case-studies.ts`: project copy, figures, links and page colours.
-- `src/lib/stops.ts`: the order, times and interface colours of the eight stops.
+- `src/lib/case-studies.ts`: project copy, figures, links and page colours, plus the five projects in More work.
+- `src/lib/stops.ts`: the order and interface colours of the eleven stops.
 - `src/app/projects/*/page.mdx`: the case studies.
 - `src/components/demos`: the interactive demo inside each case study.
 - `src/world`: the 3D scene, written in three.js with custom shaders.
   - `engine.ts`: camera, scroll, post-processing and automatic resolution.
-  - `looks.ts`: the light, fog and colour of each time of day.
+  - `sets/`: one file per project scene, plus the gallery.
+  - `kit.ts`: shared lighting, reflections, screens and texture loading.
+  - `looks.ts`: the light, fog and colour of each lake scene.
   - `environment.ts`: sky, water, mountains, reeds and mist.
-  - `monuments.ts`: the ball, prism, forest, disk, lanterns and boat.
+  - `monuments.ts`: the lanterns and the boat.
   - `letters.ts`, `letterforms.json`: the 3D titles.
 
-There are no model or texture files. Everything is generated in code.
+There are no 3D model files. Shapes are built in code. `public/tex` holds surface textures and `public/work` holds the project screenshots.
 
 ### Changing a title
 
@@ -46,7 +51,7 @@ There are no model or texture files. Everything is generated in code.
 ## Fallbacks
 
 - Without WebGL, titles become normal text over a painted sky.
-- With reduced motion switched on, the camera cuts between stops and effects slow down.
+- With reduced motion switched on, the camera cuts between stops, ignores the pointer, and effects slow down.
 - On slower machines, the resolution drops until the frame rate holds.
 
-Fonts are Roboto Serif and Instrument Sans, both under the SIL Open Font License (`src/fonts`).
+Fonts are Roboto Serif and Instrument Sans, both under the SIL Open Font License (`src/fonts`). Textures are from [Poly Haven](https://polyhaven.com), released under CC0.

@@ -1,0 +1,47 @@
+import { CaseStudy } from "@/components/case-study";
+import { caseMetadata } from "@/lib/case-studies";
+
+export const metadata = caseMetadata("malaria-cells");
+
+export default function Page({ children }) {
+  return <CaseStudy slug="malaria-cells">{children}</CaseStudy>;
+}
+
+## The question
+
+A 2025 paper describes DANet, a network small enough for modest hardware that finds malaria parasites in photos of single blood cells with about 98% accuracy. I wanted to know whether someone else could get the same result, and whether the model succeeds for the right reasons.
+
+<ThresholdDemo />
+
+## Getting it to run
+
+The official code crashes as published. It refers to a class that doesn't exist, and its last layer has 32 outputs for a question with two answers. The paper gives two different learning rates, and only one of them trained. After those fixes the network has 2,310,842 parameters, which matches the paper.
+
+I trained it on 19,290 of the 27,558 NIH cell images and kept 5,512 aside for the test.
+
+## The accuracy holds up
+
+<table>
+  <thead><tr><th scope="col">Test metric</th><th scope="col">Paper</th><th scope="col">Mine</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Accuracy</th><td>97.95%</td><td>97.59%</td></tr>
+    <tr><th scope="row">Precision</th><td>97.76%</td><td>97.85%</td></tr>
+    <tr><th scope="row">Sensitivity</th><td>98.07%</td><td>97.31%</td></tr>
+    <tr><th scope="row">Specificity</th><td>97.87%</td><td>97.86%</td></tr>
+  </tbody>
+</table>
+
+Everything is within one point. Sensitivity is the only one that falls outside my 95% confidence interval.
+
+## Two claims that don't
+
+- **The AUC.** The paper reports 0.98, which looks like it was computed from yes-or-no answers instead of probabilities. Computed properly, mine is 0.996. The paper undersold itself.
+- **Where the model looks.** The paper says attention never leaves the cell. In my Grad-CAM maps, infected predictions often light up the black corners of the image instead of the parasite. That could be a quirk of the padding or a shortcut the model learned. The maps alone can't say which.
+
+## Trying to fix it
+
+I covered the corners with a circular mask and varied the stain colours during training. That run scored 97.37% on masked images and 97.22% when the stain was shifted. I haven't yet run the versions with only one of the two changes, so I can't say which one matters.
+
+## What this doesn't show
+
+Cells from the same slide can appear in both training and test sets, so none of these numbers describe a new patient. This is a study of a benchmark, not a diagnostic tool.

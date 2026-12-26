@@ -21,7 +21,7 @@ The usual random split mixes later orders into the training set, so the model le
 
 - **Freight ratio.** Shipping cost divided by item price. Paying a lot to ship something cheap puts people off.
 - **Delivery delay.** The gap between the promised date and the real one.
-- **Review text.** TF-IDF scores for the words customers used, which pick up frustration that a star rating misses.
+- **Review text.** TF-IDF scores for the words customers used. This one didn't work: a model given only the text scored 0.47 ROC-AUC on validation, slightly worse than a coin toss. The final model leaves it out.
 
 ## Handling 97 to 3
 
@@ -29,4 +29,6 @@ I avoided synthetic oversampling because it adds noise. The random forest uses b
 
 ## Results
 
-Among the 10% of customers the model ranks highest, precision is 1.57 times better than choosing at random. Splits, features and hyperparameters all live in one `config.yaml`, so anyone can reproduce the run.
+Among the 10% of customers the model ranks highest, precision is 1.57 times better than choosing at random. That sounds better than it is. Repeat buyers were even rarer in the held-out period, about 1.6%, so the top group still holds only 2.6 of them per hundred. It's enough to decide who gets a reminder email, and not enough to bet on.
+
+Splits, features and hyperparameters all live in one `config.yaml`, so anyone can reproduce the run.

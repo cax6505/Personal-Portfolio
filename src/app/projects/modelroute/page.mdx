@@ -9,33 +9,29 @@ export default function Page({ children }) {
 
 ## The problem
 
-Most apps send every prompt to one model from one provider. That wastes money, because a simple question doesn't need a large model. It's also fragile: when the provider slows down or rate-limits you, your app goes down with it.
+Several companies let you use strong AI models for free. Each has its own API, daily limit and habit of changing the offer without notice. Use one directly and your app stops when the limit runs out, and nothing tells you whether the answer was any good.
 
 <RouterDemo />
 
-## Read the prompt first
+## How it chooses
 
-ModelRoute sorts each prompt into one of eight intents, such as code generation, summarization, extraction or reasoning. A rules classifier goes first and takes under 0.4 ms. Only when it isn't confident does a small language model make the call. That keeps classification overhead 85% lower than asking a model every time.
+1. **Sort.** Rules decide what kind of task the prompt is, such as code, extraction or reasoning.
+2. **Rank.** Models are ordered by how often they have passed that kind of task for you. A model with no record starts from an estimate, and evidence soon outweighs it.
+3. **Budget.** A ledger tracks what is left of each free allowance. Models that have run out are skipped.
+4. **Check and retry.** A failed check, an outage or a rate limit moves the request to the next model.
 
-## Then choose a model
+## Check the answer
 
-The intent and the caller's priority (quality, speed or cost) map to a ranked list of candidate models. The routing table is configuration, so changing it doesn't mean changing code. Every decision is stored with a readable explanation, so you can always see why a prompt went where it did.
+You can send tests along with a prompt. If you ask for a JavaScript function, your assertions run against the answer in a sandbox with no network or files. JSON can be checked against a schema. When nothing can be checked, the result says `unchecked`. It never guesses.
 
-## Expect providers to fail
+## Every answer has a receipt
 
-Each provider sits behind a circuit breaker with three states:
+The receipt names the model that answered, the ones that were tried first, the checks that passed, the time and the cost. The cost is always zero, because a model that isn't on the free list is refused before the request is sent.
 
-- **Closed.** Everything is normal.
-- **Open.** After repeated failures the provider is skipped straight away. Failover takes under 50 ms.
-- **Half open.** After a cooldown, a few test requests decide whether it can come back.
+## Watching the models
 
-## Keys, limits and privacy
+Free models get swapped and slowed down quietly. The observatory gives every model the same ten prompts, marks the answers with code and publishes the table.
 
-API keys are stored only as SHA-256 hashes. Upstash Redis enforces sliding-window limits per key, for short bursts and hourly totals. Prompts are hashed in the audit log by default, so the logs show what happened without showing what anyone wrote.
+## From the first version to this one
 
-## Results
-
-- 60% lower p95 latency and 35 to 45% lower token cost, from sending prompts to models that suit them.
-- 99.99% availability while a single provider was down.
-- More than 1,000 requests a minute through the rate limiter without degrading.
-- First token in under 100 ms, streamed over server-sent events.
+The first version routed between Groq, Gemini and Ollama with circuit breakers and a Redis rate limiter. Rebuilding it around free models and evidence made it simpler: any OpenAI client works, it runs on your own computer with one command, and it needs no account or database to start.

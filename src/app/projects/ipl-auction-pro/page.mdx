@@ -17,9 +17,9 @@ It also has to feel live. A one second delay kills the tension.
 
 ## One bid at a time
 
-Every bid runs inside a single PostgreSQL function, `execute_bid`. It locks the player's row with `SELECT ... FOR UPDATE`, so simultaneous bids form a queue. While it holds the lock, it checks the bid against the official increment ladder, the ₹120 crore purse and the limit of eight overseas players. Then it either commits everything or rolls everything back with a specific error.
+Every live bid runs inside a single PostgreSQL function, `place_bid`. It locks the room's row with `SELECT ... FOR UPDATE`, so simultaneous bids form a queue. While it holds the lock, it checks the bid against the clock, the increment ladder, the purse and the limit on overseas players. Then it either saves the bid or sends back the exact reason it was refused.
 
-The rules live next to the data, so no client can skip them.
+The rules live next to the data. Browsers can only read the tables, so no client can skip a check, bid late or overspend.
 
 ## Every screen in step
 
@@ -27,13 +27,16 @@ Each room subscribes to its own Supabase Realtime channel. When a bid commits, P
 
 Round timers were the other trap, because ten browsers all think they are the one that should advance the auction. The state machine is idempotent and guarded by an optimistic lock, so ten attempts to advance a round move it exactly once.
 
-## Auction rules, modelled properly
+## Three auctions, 471 real players
 
-- Bid steps follow the IPL ladder and grow as the price climbs.
-- Squads must finish with 18 to 25 players.
-- Rooms can be public or private, with a six-digit code.
-- Three modes: the full mega auction, a mock 2026 draft and a pool of retired legends.
+- **Mega auction.** 362 players, squads of 18 to 25.
+- **Quick draft.** The 160 highest-rated current players.
+- **All-time greats.** 181 retired icons and record breakers.
+
+Playing alone needs no account. Up to nine AI franchises bid against you, each with its own purse, plan and style, and the whole auction runs in the browser. At the end, every squad is graded on its strongest legal XI.
 
 ## How it held up
 
 A room sustains more than 50 bids a second with ten managers bidding at once. In that testing there were no race conditions, no overdrafts and no skipped or repeated rounds.
+
+DraftForge is a fan project. It isn't affiliated with the BCCI, the IPL or any franchise.

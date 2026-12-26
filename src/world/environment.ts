@@ -1,18 +1,17 @@
 import {
-  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, ConeGeometry, DoubleSide, Group,
+  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group,
   IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, Mesh,
   Object3D, PlaneGeometry, Points, ShaderMaterial, SphereGeometry, Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { COMMON, U } from "./glsl";
+import { NO_REFLECT } from "./kit";
 import { clamp, fbm, noise2, ridged, rng, smooth } from "./noise";
 
 export const STEP = Math.PI / 4; // one stop every 45 degrees: eight stops, one full circle
 export const CAM_R = 15;
 
-/** Objects on this layer are drawn for the viewer but skipped in the water reflection. */
-export const NO_REFLECT = 1;
 
 // ---------------------------------------------------------------------------
 // Sky
@@ -53,8 +52,8 @@ export function makeSky() {
           float n=fbm(p*vec2(.55,1.15)+vec2(uTime*.006,0.));
           float n2=fbm(p*1.9+n*1.4-vec2(uTime*.01,0.));
           float dens=smoothstep(1.-uCloudAmt, 1.28-uCloudAmt*.62, n*.72+n2*.42);
-          float a=atan(d.x,d.z);
-          float bank=fbm(vec2(a*5.+uTime*.004,d.y*15.)); 
+          vec2 flat2=normalize(d.xz);
+          float bank=fbm(vec2(flat2.x*4.3+flat2.y*3.1+uTime*.004,d.y*15.+flat2.y*1.7));
           bank=smoothstep(.42,.72,bank)*smoothstep(.36,.06,d.y)*smoothstep(-.02,.05,d.y)*uCloudAmt*.75;
           float light=clamp(.5+.5*sd,0.,1.);
           vec3 cc=mix(mix(uZenith,uCloud,.45),uCloud,smoothstep(.25,.75,n2+light*.25));
@@ -197,14 +196,18 @@ export function makeTerrain() {
       varying vec3 vW,vN; uniform vec3 uRidge,uLit;
       void main(){
         vec3 N=normalize(vN); if(N.y<0.) N=-N;
-        float n=vnoise3(vW*vec3(.35,.9,.35)), n2=vnoise3(vW*1.4);
-        N=normalize(N+vec3(n-.5,0.,n2-.5)*.55);
-        float slope=smoothstep(.45,.85,N.y);
-        vec3 alb=mix(uRidge*.8,mix(uRidge,uLit,.22),slope*.7+n*.3);
-        float snow=smoothstep(15.,27.,vW.y+n*7.)*smoothstep(.35,.75,N.y);
+        float n=vnoise3(vW*vec3(.35,.9,.35)), n2=vnoise3(vW*1.4), n3=vnoise3(vW*vec3(.9,3.4,.9)), n4=vnoise3(vW*4.3);
+        // gullies run downhill, ledges run across
+        float gully=vnoise(vec2(dot(vW.xz,vec2(.62,.41))+vW.x*vW.z*.002,vW.y*.12+n*1.5));
+        N=normalize(N+vec3(n-.5+(gully-.5)*.8,(n3-.5)*.5,n2-.5+(n4-.5)*.5)*.75);
+        float slope=smoothstep(.42,.8,N.y);
+        vec3 rock=mix(vec3(dot(uRidge,vec3(.33)))*1.25,uRidge,.45)*(.62+.6*n3)*(.75+.5*gully);
+        vec3 meadow=mix(uRidge*vec3(.85,1.15,.7),uLit*.4+uRidge*.6,n*.6)*(.7+.5*n2);
+        vec3 alb=mix(rock,meadow,slope*smoothstep(24.,6.,vW.y));
+        float snow=smoothstep(15.,24.,vW.y+n*8.+n3*3.)*smoothstep(.34,.6,N.y);
         float nl=max(dot(N,normalize(uSunDir+vec3(0.,.22,0.))),0.);
         vec3 col=alb*(.55+.45*uAmb)+uLit*pow(nl,1.4)*uSunPow*.42;
-        col=mix(col,mix(uMid,uLit,.35)*(.55+nl*.8),snow*.75);
+        col=mix(col,mix(uMid,uLit,.3)*(.5+nl*1.),snow*.88);
         gl_FragColor=vec4(applyFog(col,vW),1.);
       }`,
   });
@@ -213,22 +216,41 @@ export function makeTerrain() {
 
 /** Thousands of conifers along the far shore. They give the mountains their scale. */
 export function makeForest(ridge: { value: Color }, litC: { value: Color }, count: number) {
-  const cone = (r: number, h: number, y: number) => {
-    const g = new ConeGeometry(r, h, 6, 1, true);
-    g.translate(0, y, 0);
-    return g;
-  };
-  const geo = mergeGeometries([cone(0.42, 1.0, 0.55), cone(0.33, 0.9, 1.05), cone(0.22, 0.85, 1.55)]);
+  // Seven drooping skirts of branches, each ragged at the hem, around a bare trunk
+  const p: number[] = [];
+  const TIERS = 7;
+  const SEG = 9;
+  const shape = rng(14);
+  for (let k = 0; k < TIERS; k++) {
+    const u = k / TIERS;
+    const y0 = 0.28 + u * 1.5;
+    const rad = 0.46 * Math.pow(1 - u, 0.85) + 0.05;
+    const rim = Array.from({ length: SEG * 2 }, (_, i) => {
+      const a = (i / (SEG * 2)) * Math.PI * 2 + k * 0.7;
+      const out = rad * (i % 2 ? 0.58 : 0.86 + shape() * 0.3);
+      return [Math.cos(a) * out, y0 - (i % 2 ? -0.05 : 0.05 + shape() * 0.06), Math.sin(a) * out];
+    });
+    const top = [0, y0 + 0.42 - u * 0.1, 0];
+    rim.forEach((v, i) => p.push(...top, ...rim[(i + 1) % rim.length], ...v));
+  }
+  const geo = mergeGeometries([
+    new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(p), 3)),
+    new CylinderGeometry(0.03, 0.05, 0.4, 5, 1, true).toNonIndexed().translate(0, 0.15, 0).deleteAttribute("uv").deleteAttribute("normal"),
+  ]);
+  geo.computeVertexNormals();
   const mat = new ShaderMaterial({
     side: DoubleSide,
     uniforms: { ...U, uRidge: ridge, uLit: litC },
-    vertexShader: `varying vec3 vW,vN; varying float vH; void main(){
-      vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vH=position.y; vN=normalize(mat3(instanceMatrix)*normal);
+    vertexShader: `varying vec3 vW,vN; varying float vH,vR,vE; void main(){
+      vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vH=position.y; vE=length(position.xz)/(.5*(1.-position.y*.45)+.05); vR=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.23)))*43758.5); vN=normalize(mat3(instanceMatrix)*normal);
       gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `${COMMON}
-      varying vec3 vW,vN; varying float vH; uniform vec3 uRidge,uLit;
-      void main(){ float nl=max(dot(normalize(vN),uSunDir),0.);
-        vec3 c=uRidge*(.42+.3*vH*.6)+uLit*nl*.3*uSunPow;
+      varying vec3 vW,vN; varying float vH,vR,vE; uniform vec3 uRidge,uLit;
+      void main(){ vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
+        vec3 V=normalize(cameraPosition-vW); float nl=max(dot(N,uSunDir)*.7+.3,0.); float back=pow(max(dot(-V,uSunDir),0.),4.);
+        float tip=smoothstep(.45,1.,vE);
+        vec3 leaf=mix(uRidge,uRidge*vec3(.82,1.18,.72)+uLit*.045,vR*.8);
+        vec3 c=leaf*(.3+.42*tip+.16*vH)*(.7+.5*vR)*(.7+.4*uAmb)+uLit*nl*nl*.36*uSunPow*(.35+.65*tip)+uSunCol*back*tip*uSunPow*.22;
         gl_FragColor=vec4(applyFog(c,vW),1.); }`,
   });
   const mesh = new InstancedMesh(geo, mat, count);
