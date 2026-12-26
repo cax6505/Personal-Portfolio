@@ -1,95 +1,39 @@
-import { RealtimeBidSequence } from "@/components/ui/realtime-bid-sequence";
+import { CaseStudy } from "@/components/case-study";
+import { caseMetadata } from "@/lib/case-studies";
 
-# Case Study: DraftForge — IPL Mega Auction Simulator
+export const metadata = caseMetadata("ipl-auction-pro");
 
-## Real-Time Multiplayer Cricket Manager Draft Room
+export default function Page({ children }) {
+  return <CaseStudy slug="ipl-auction-pro">{children}</CaseStudy>;
+}
 
-**DraftForge** is a real-time, multi-client cricket manager draft room simulator built for IPL strategy gaming. It mirrors the exact mechanics, financial constraints, and fast-paced excitement of the official **IPL Mega Auction**.
+## The problem
 
-**[GitHub Repository →](https://github.com/cax6505/IPL-Auction-simulator)**
+An auction is a race. When the bidding gets hot, several managers press the button within the same few milliseconds, each looking at a price that is already out of date. Handle that in the browser, or with a plain read followed by a write, and you get purses charged twice, bids logged in the wrong order and managers spending money they don't have.
 
----
+It also has to feel live. A one second delay kills the tension.
 
-### Tech Stack
-*   **Frontend**: Next.js, TypeScript, Tailwind CSS, Framer Motion, Lucide Icons
-*   **Database & Realtime**: Supabase, PostgreSQL, Supabase Realtime Channels (WebSockets)
-*   **Concurrency & Auth**: PostgreSQL RPC Database Functions (`execute_bid`), Row-Level Security (RLS)
+<AuctionDemo />
 
----
+## One bid at a time
 
-### The Problem
-During high-frequency multiplayer bidding wars, state synchronization conflicts frequently occur when multiple users attempt to bid on the same player in the exact same millisecond:
-1.  **Race Conditions**: Simultaneous client-side requests cause double-deductions, out-of-order bid logs, or budget overdrafts.
-2.  **Latency Delays**: Traditional HTTP polling or un-optimized socket loops create sluggish 1s+ delays that ruin live auction intensity.
-3.  **Complex Multi-Rule Enforcement**: Real-time validation of dynamic bidding ladders (e.g. ₹5L to ₹50L step increments), total purse ceilings (₹120 Cr), overseas player quotas (max 8), and minimum squad counts (18–25 players).
+Every bid runs inside a single PostgreSQL function, `execute_bid`. It locks the player's row with `SELECT ... FOR UPDATE`, so simultaneous bids form a queue. While it holds the lock, it checks the bid against the official increment ladder, the ₹120 crore purse and the limit of eight overseas players. Then it either commits everything or rolls everything back with a specific error.
 
----
+The rules live next to the data, so no client can skip them.
 
-### Key Engineering Solutions & Architecture
+## Every screen in step
 
-<DraftForgeArchitectureSimulator />
+Each room subscribes to its own Supabase Realtime channel. When a bid commits, Postgres change data capture sends it to everyone in that room and nobody else. Screens catch up in under 150 ms.
 
-<RealtimeBidSequence />
+Round timers were the other trap, because ten browsers all think they are the one that should advance the auction. The state machine is idempotent and guarded by an optimistic lock, so ten attempts to advance a round move it exactly once.
 
-<AuctionSimulator />
+## Auction rules, modelled properly
 
-#### 1. Atomic Concurrency Protection via PostgreSQL RPC (`execute_bid`)
-To eliminate race conditions, bid validation and state execution are handled inside a PostgreSQL Database Function (RPC).
-*   Locks the active player row instantly using `SELECT ... FOR UPDATE`.
-*   Verifies bid increment validity against official IPL ladder thresholds.
-*   Validates purse capacity and enforces overseas quota limits before updating database state.
-*   Commits atomically or rolls back with precise error diagnostics if rule checks fail.
+- Bid steps follow the IPL ladder and grow as the price climbs.
+- Squads must finish with 18 to 25 players.
+- Rooms can be public or private, with a six-digit code.
+- Three modes: the full mega auction, a mock 2026 draft and a pool of retired legends.
 
-#### 2. Sub-200ms State Sync via Supabase Realtime
-Connected client war rooms subscribe to Supabase Realtime WebSocket broadcast channels. As soon as a transaction commits in PostgreSQL, change events trigger instant WebSocket broadcasts to all connected clients in the lobby. Synchronized state updates achieve sub-200ms latency across multi-user sessions.
+## How it held up
 
-#### 3. Official IPL Mechanics & Draft Modes
-*   **Official Bidding Ladder**: Automatically scales bid increments dynamically (₹5L/₹10L under ₹2 Cr, ₹25L up to ₹5 Cr, and ₹50L above ₹5 Cr).
-*   **Franchise Management**: Allows users to host public rooms or create 6-digit private code war rooms to claim any of the 10 official IPL franchises.
-*   **Multiple Game Modes**: Full Mega Auction, Mock 2026 Draft, and Retired Legends Draft pools.
-
----
-
-### System Architecture Summary
-
-<div className="my-6 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-  <table className="w-full text-left text-sm border-collapse">
-    <thead className="bg-zinc-100/80 dark:bg-zinc-900/80 text-xs font-semibold text-zinc-900 dark:text-zinc-200 uppercase tracking-wider border-b border-zinc-200 dark:border-zinc-800">
-      <tr>
-        <th className="px-4 py-3 font-semibold">Component</th>
-        <th className="px-4 py-3 font-semibold">Technology</th>
-        <th className="px-4 py-3 font-semibold">Function</th>
-      </tr>
-    </thead>
-    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/60 bg-white/50 dark:bg-zinc-950/40 text-zinc-600 dark:text-zinc-400">
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">War Room UI</td>
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">Next.js + Tailwind CSS</td>
-        <td className="px-4 py-3">Real-time squad scoreboard, timer, & bid controls</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Realtime Engine</td>
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">Supabase Realtime (WebSockets)</td>
-        <td className="px-4 py-3">Sub-second broadcast of bids, timer events, & chat feed</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Concurrency Layer</td>
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">PostgreSQL RPC (`execute_bid`)</td>
-        <td className="px-4 py-3">Row-level locking (`FOR UPDATE`) preventing race conditions</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Rules Validation</td>
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">TypeScript Auction Engine</td>
-        <td className="px-4 py-3">Dynamic bid steps, ₹120 Cr budget, & overseas quotas</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
----
-
-### Outcomes and Performance
-*   **Zero Race Conditions & Overdrafts**: 0 budget race conditions across 10 concurrent managers placing rapid-fire bids via PostgreSQL atomic RPC locking (`SELECT ... FOR UPDATE`).
-*   **Sub-150ms WebSocket Propagation**: Reduced draft state propagation latency to `<150ms` using Supabase Postgres CDC over filtered WebSocket channels.
-*   **50+ Bids/Sec Throughput**: Sustained **50+ bids/sec throughput per room** while enforcing dynamic bid ladders, ₹120 Cr purse caps, and overseas player limits.
-*   **100% State Machine Accuracy**: Zero double-advancements or orphaned draft rounds using idempotent timer protocols with optimistic lock guards.
+A room sustains more than 50 bids a second with ten managers bidding at once. In that testing there were no race conditions, no overdrafts and no skipped or repeated rounds.

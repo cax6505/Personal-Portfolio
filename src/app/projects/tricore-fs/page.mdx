@@ -1,134 +1,32 @@
-# Case Study: SaveSpace — File System Simulator
+import { CaseStudy } from "@/components/case-study";
+import { caseMetadata } from "@/lib/case-studies";
 
-## Interactive OS Education Platform
+export const metadata = caseMetadata("tricore-fs");
 
-**SaveSpace** (TriCore-FS) is an educational web application that teaches file system concepts through interactive simulation and smart file management. It combines a modern landing experience with a full visualization workspace, Finder-style interface, and an intelligent file organizer — all designed to make core Operating System concepts tangible and hands-on.
+export default function Page({ children }) {
+  return <CaseStudy slug="tricore-fs">{children}</CaseStudy>;
+}
 
-**[Live Demo →](https://tricore-fs.vercel.app/)**
+## The problem
 
----
+Allocation, fragmentation and inodes are hard to picture. A textbook shows you one tidy diagram of each, but the interesting part is what happens after files have been created and deleted for a while.
 
-### Tech Stack
-*   **Frontend**: Next.js, TypeScript, Tailwind CSS
-*   **Deployment**: Vercel
-*   **Package**: Standalone `smart-folder-organiser` npm CLI package
+<DiskDemo />
 
----
+## Five ways to store a file
 
-### The Problem
-Understanding file system internals — allocation strategies, fragmentation, inode metadata, and disk block mapping — is one of the most abstract topics in Operating Systems coursework. Traditional textbook diagrams are static and fail to convey:
-1.  **Allocation Trade-offs**: How Contiguous, Linked, Indexed, FAT, and Unix-style allocation strategies behave differently under real workloads.
-2.  **Fragmentation Dynamics**: Why and how fragmentation occurs, and what it looks like in practice on a disk.
-3.  **Practical File Organization**: Bridging the gap between theoretical OS concepts and real-world file management skills.
+The simulator models inodes, directories and a disk with a free-block bitmap. You can run the same work through five strategies and compare them:
 
----
+- **Contiguous** is fast to read but leaves gaps you can't use.
+- **Linked** uses every block but has to be read in order.
+- **Indexed** can jump anywhere, at the cost of an extra block per file.
+- **FAT** keeps all the links in one central table.
+- **Unix-style** mixes direct and indirect pointers to suit small and large files.
 
-### Engineering Solutions & Architecture
+Blocks are coloured by the file that owns them, so fragmentation is something you see. Selecting a file opens its inode, with its size, timestamps and block pointers.
 
-<FsTopologyVisualizer />
+## From theory to your own folders
 
-#### 1. Visual Disk Block Mapping & Allocation Strategies
-The simulator models core file system primitives — `Inode` (file metadata + block pointers), `Directory` (name → inode mapping), and `Disk` (block array + free bitmap). Users can create, delete, and inspect files while watching disk blocks get allocated in real time across five different strategies:
+SaveSpace also has a Finder-style organiser that sorts files into folders by type. That part also exists on its own as a command line tool on npm, `smart-folder-organiser`.
 
-<div className="my-6 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-  <table className="w-full text-left text-sm border-collapse">
-    <thead className="bg-zinc-100/80 dark:bg-zinc-900/80 text-xs font-semibold text-zinc-900 dark:text-zinc-200 uppercase tracking-wider border-b border-zinc-200 dark:border-zinc-800">
-      <tr>
-        <th className="px-4 py-3 font-semibold">Strategy</th>
-        <th className="px-4 py-3 font-semibold">Block Storage</th>
-        <th className="px-4 py-3 font-semibold">Access Pattern</th>
-        <th className="px-4 py-3 font-semibold">Fragmentation Profile</th>
-      </tr>
-    </thead>
-    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/60 bg-white/50 dark:bg-zinc-950/40 text-zinc-600 dark:text-zinc-400">
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Contiguous</td>
-        <td className="px-4 py-3">Adjacent blocks</td>
-        <td className="px-4 py-3">Fast sequential/random</td>
-        <td className="px-4 py-3">External fragmentation risk</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Linked</td>
-        <td className="px-4 py-3">Chained scattered blocks</td>
-        <td className="px-4 py-3">Sequential-friendly</td>
-        <td className="px-4 py-3">No external fragmentation</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Indexed</td>
-        <td className="px-4 py-3">Index block + data blocks</td>
-        <td className="px-4 py-3">Fast random access</td>
-        <td className="px-4 py-3">Index overhead</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">FAT</td>
-        <td className="px-4 py-3">File Allocation Table</td>
-        <td className="px-4 py-3">Table-driven lookup</td>
-        <td className="px-4 py-3">Central table bottleneck</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-200">Unix-style</td>
-        <td className="px-4 py-3">Direct + indirect pointers</td>
-        <td className="px-4 py-3">Balanced performance</td>
-        <td className="px-4 py-3">Multi-level indirection</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-#### 2. Fragmentation Visualization & Inode Inspection
-The disk visualization module renders the entire block array as a grid, color-coded by file ownership. Users can visually identify external fragmentation patterns, inspect inode metadata (size, block pointers, timestamps), and understand disk usage at a glance.
-
-#### 3. Smart File Organizer with npm Package
-Beyond the simulator, SaveSpace includes a Finder-style smart file organizer that automatically classifies files by type and organizes them into logical folders. This component was extracted into a standalone **`smart-folder-organiser`** npm package for CLI-based file organization.
-
-#### 4. Interactive Learning Guides
-Each major feature has a dedicated guide page (`/guide` for the simulator, `/organiser-guide` for the organizer) that explains concepts step-by-step with interactive examples, bridging theory and practice.
-
----
-
-### Route Architecture
-
-<div className="my-6 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-  <table className="w-full text-left text-sm border-collapse">
-    <thead className="bg-zinc-100/80 dark:bg-zinc-900/80 text-xs font-semibold text-zinc-900 dark:text-zinc-200 uppercase tracking-wider border-b border-zinc-200 dark:border-zinc-800">
-      <tr>
-        <th className="px-4 py-3 font-semibold">Route</th>
-        <th className="px-4 py-3 font-semibold">Purpose</th>
-      </tr>
-    </thead>
-    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/60 bg-white/50 dark:bg-zinc-950/40 text-zinc-600 dark:text-zinc-400">
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">/</td>
-        <td className="px-4 py-3">Product landing page</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">/visualization</td>
-        <td className="px-4 py-3">Main file system simulator workspace</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">/organiser</td>
-        <td className="px-4 py-3">Smart file organizer interface</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">/guide</td>
-        <td className="px-4 py-3">Visualization learning guide</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">/organiser-guide</td>
-        <td className="px-4 py-3">Organizer concepts & OS guide</td>
-      </tr>
-      <tr className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/30 transition-colors">
-        <td className="px-4 py-3 font-mono text-xs text-sky-600 dark:text-sky-400">/npm-package</td>
-        <td className="px-4 py-3">Smart Folder Organiser npm package docs</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
----
-
-### Outcomes
-*   **Educational Impact**: Turns abstract OS concepts into interactive, visual experiences that students can explore at their own pace.
-*   **Full-Stack TypeScript**: 512K+ lines of TypeScript powering both the simulator logic and the UI.
-*   **Reusable Package**: The `smart-folder-organiser` npm package works independently as a CLI tool, demonstrating modular architecture.
-*   **Production Deployed**: Live on Vercel with fast global edge delivery.
+Both halves have a step-by-step guide, so you can learn the idea and try it on the same page. The app is live on Vercel.

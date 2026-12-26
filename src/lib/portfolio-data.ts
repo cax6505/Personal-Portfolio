@@ -28,9 +28,6 @@ export interface AboutCard {
   title: string;
   detail: string;
   description: string;
-  iconName: "GraduationCap" | "BrainCircuit" | "Code2";
-  colorClass: string;
-  glowClass: string;
 }
 
 export const ABOUT_SUMMARY =
@@ -38,34 +35,22 @@ export const ABOUT_SUMMARY =
 
 export const ABOUT_CARDS: AboutCard[] = [
   {
-    iconName: "GraduationCap",
     title: "Academic Foundation",
     detail: "B.Tech in CS & AI (2023 – Present)",
     description:
       "Newton School of Technology, Rishihood University. Core study in software engineering, data structures & algorithms, operating systems, and artificial intelligence.",
-    colorClass:
-      "text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/10 border-emerald-500/20",
-    glowClass: "from-emerald-500/10",
   },
   {
-    iconName: "Code2",
     title: "Product Engineering",
     detail: "IIT Roorkee Intern (260M+ Users)",
     description:
       "Shipped code-split React/Next.js portals serving government schemes, scholarships, and job listings. Boosted application completion rates by 40% via ML recommendation engines and authored 50+ Cypress E2E tests.",
-    colorClass:
-      "text-sky-500 dark:text-sky-400 bg-sky-500/10 dark:bg-sky-500/10 border-sky-500/20",
-    glowClass: "from-sky-500/10",
   },
   {
-    iconName: "BrainCircuit",
     title: "AI/ML Specialization",
     detail: "Amazon ML Summer School (Top 2.3%)",
     description:
       "Selected among top 3,000 applicants out of 130,000+ candidates (~2.3% acceptance rate) for advanced lectures in machine learning algorithms, deep learning models, transfer learning, and production MLOps.",
-    colorClass:
-      "text-violet-500 dark:text-violet-400 bg-violet-500/10 dark:bg-violet-500/10 border-violet-500/20",
-    glowClass: "from-violet-500/10",
   },
 ];
 
@@ -104,8 +89,6 @@ export interface ProjectItem {
   longDescription: string;
   tech: string[];
   githubUrl: string;
-  languageColor: string;
-  glowClass: string;
 }
 
 export const PROJECTS_DATA: ProjectItem[] = [
@@ -127,9 +110,6 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "Postgres CDC",
     ],
     githubUrl: "https://github.com/cax6505/IPL-Auction-simulator",
-    languageColor:
-      "text-indigo-500 dark:text-indigo-400 bg-indigo-500/10 dark:bg-indigo-500/10 border-indigo-500/20",
-    glowClass: "from-indigo-500/10",
   },
   {
     title: "ModelRoute — LLM Routing Engine & API Gateway",
@@ -149,9 +129,6 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "Ollama",
     ],
     githubUrl: "https://github.com/cax6505/ModelRoute",
-    languageColor:
-      "text-sky-500 dark:text-sky-400 bg-sky-500/10 dark:bg-sky-500/10 border-sky-500/20",
-    glowClass: "from-sky-500/10",
   },
   {
     title: "Predictive Sales Analytics Engine",
@@ -172,9 +149,6 @@ export const PROJECTS_DATA: ProjectItem[] = [
     ],
     githubUrl:
       "https://github.com/cax6505/Predictive-Sales-Analytics-Engine",
-    languageColor:
-      "text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/10 border-emerald-500/20",
-    glowClass: "from-emerald-500/10",
   },
   {
     title: "SaveSpace — File System Simulator",
@@ -193,9 +167,6 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "npm CLI",
     ],
     githubUrl: "https://github.com/cax6505/TriCore-FS",
-    languageColor:
-      "text-amber-500 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/10 border-amber-500/20",
-    glowClass: "from-amber-500/10",
   },
 ];
 
@@ -204,24 +175,16 @@ export const PROJECTS_DATA: ProjectItem[] = [
 // ---------------------------------------------------------------------------
 export interface SkillGroup {
   category: string;
-  iconName: "Code2" | "Layers" | "BrainCircuit" | "Cpu" | "Database" | "Wrench";
   items: string[];
-  colorClass: string;
-  glowClass: string;
 }
 
 export const SKILLS_DATA: SkillGroup[] = [
   {
     category: "Languages",
-    iconName: "Code2",
     items: ["TypeScript", "JavaScript", "Python", "SQL"],
-    colorClass:
-      "text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/10 border-emerald-500/20",
-    glowClass: "from-emerald-500/5",
   },
   {
     category: "Frameworks",
-    iconName: "Layers",
     items: [
       "React",
       "Next.js",
@@ -229,13 +192,9 @@ export const SKILLS_DATA: SkillGroup[] = [
       "Express.js",
       "Tailwind CSS",
     ],
-    colorClass:
-      "text-sky-500 dark:text-sky-400 bg-sky-500/10 dark:bg-sky-500/10 border-sky-500/20",
-    glowClass: "from-sky-500/5",
   },
   {
     category: "Databases & APIs",
-    iconName: "Database",
     items: [
       "PostgreSQL",
       "Prisma",
@@ -245,13 +204,9 @@ export const SKILLS_DATA: SkillGroup[] = [
       "WebSockets",
       "JWT/OAuth",
     ],
-    colorClass:
-      "text-indigo-500 dark:text-indigo-400 bg-indigo-500/10 dark:bg-indigo-500/10 border-indigo-500/20",
-    glowClass: "from-indigo-500/5",
   },
   {
     category: "Tools & DevOps",
-    iconName: "Wrench",
     items: [
       "Git",
       "GitHub",
@@ -261,13 +216,9 @@ export const SKILLS_DATA: SkillGroup[] = [
       "Cypress",
       "Figma",
     ],
-    colorClass:
-      "text-rose-500 dark:text-rose-400 bg-rose-500/10 dark:bg-rose-500/10 border-rose-500/20",
-    glowClass: "from-rose-500/5",
   },
   {
     category: "Machine Learning",
-    iconName: "BrainCircuit",
     items: [
       "Pandas",
       "TensorFlow",
@@ -277,9 +228,6 @@ export const SKILLS_DATA: SkillGroup[] = [
       "Groq & Gemini APIs",
       "Ollama",
     ],
-    colorClass:
-      "text-violet-500 dark:text-violet-400 bg-violet-500/10 dark:bg-violet-500/10 border-violet-500/20",
-    glowClass: "from-violet-500/5",
   },
 ];
 
@@ -290,31 +238,20 @@ export interface AchievementHighlight {
   metric: string;
   title: string;
   description: string;
-  iconName: "Trophy" | "Target" | "Award";
-  colorClass: string;
-  glowClass: string;
 }
 
 export const ACHIEVEMENTS_DATA: AchievementHighlight[] = [
   {
-    iconName: "Trophy",
     metric: "Top 2.3%",
     title: "Amazon ML Summer School Selection",
     description:
       "Selected among the top 3,000 out of 130,000+ applicants (~2.3% acceptance rate) for advanced machine learning, deep learning, and production MLOps training.",
-    colorClass:
-      "text-amber-500 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/10 border-amber-500/20",
-    glowClass: "from-amber-500/5",
   },
   {
-    iconName: "Award",
     metric: "3rd / 25 Teams",
     title: "StealthFire Hackathon Finalist",
     description:
       "Secured 3rd place out of 25 engineering teams by building a QR-based digital student ID system that solves lost-card recovery.",
-    colorClass:
-      "text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/10 border-emerald-500/20",
-    glowClass: "from-emerald-500/5",
   },
 ];
 
@@ -333,55 +270,3 @@ export const CONTACT_DATA = {
     email: "mailto:charanadithya6505@gmail.com",
   },
 } as const;
-
-// ---------------------------------------------------------------------------
-// 3D World — Zone Positions
-// ---------------------------------------------------------------------------
-export interface ZonePosition {
-  id: string;
-  label: string;
-  position: [number, number, number]; // [x, y, z] in Three.js coordinates
-  triggerRadius: number;
-}
-
-export const ZONE_POSITIONS: ZonePosition[] = [
-  { id: "hero", label: "Start", position: [0, 0, 0], triggerRadius: 6 },
-  { id: "about", label: "About", position: [-32, 0, -20], triggerRadius: 10 },
-  {
-    id: "experience",
-    label: "Experience",
-    position: [-32, 0, 20],
-    triggerRadius: 10,
-  },
-  { id: "skills", label: "Skills", position: [0, 0, -42], triggerRadius: 12 },
-  {
-    id: "project-modelroute",
-    label: "ModelRoute Engine",
-    position: [24, 0, 8],
-    triggerRadius: 9,
-  },
-  {
-    id: "project-ipl",
-    label: "DraftForge Simulator",
-    position: [32, 0, 15],
-    triggerRadius: 9,
-  },
-  {
-    id: "project-sales",
-    label: "Sales Analytics",
-    position: [42, 0, 28],
-    triggerRadius: 9,
-  },
-  {
-    id: "achievements",
-    label: "Achievements",
-    position: [32, 0, -20],
-    triggerRadius: 10,
-  },
-  {
-    id: "contact",
-    label: "Contact",
-    position: [0, 0, 42],
-    triggerRadius: 10,
-  },
-];

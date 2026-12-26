@@ -1,55 +1,32 @@
-import { SalesPipelineFlow } from "@/components/ui/sales-pipeline-flow";
+import { CaseStudy } from "@/components/case-study";
+import { caseMetadata } from "@/lib/case-studies";
 
-# Case Study: Predictive Sales Analytics Engine
+export const metadata = caseMetadata("predictive-sales-analytics");
 
-## Leakage-Safe Customer Repeat Purchase Forecasting
+export default function Page({ children }) {
+  return <CaseStudy slug="predictive-sales-analytics">{children}</CaseStudy>;
+}
 
-The **Predictive Sales Analytics Engine** is an end-to-end Machine Learning pipeline designed to predict whether a customer will make a repeat purchase within a 180-day window. It addresses common real-world ML pitfalls: severe class imbalance (97% non-repeat, 3% repeat) and temporal data leakage.
+## The problem
 
----
+Only 3% of the customers in this dataset buy again within 180 days. That imbalance makes it easy to build a model that looks brilliant and does nothing.
 
-### Tech Stack
-*   **Modeling & Core**: Python, scikit-learn, Random Forest
-*   **Feature Engineering**: Pandas, NumPy, TF-IDF (Text Processing)
-*   **Configuration & Pipeline**: MLOps pipelines, YAML Configs
+<LiftDemo />
 
----
+## Don't let the model see the future
 
-### The Problem
-E-commerce predictive modeling suffers from two frequent issues that inflate training metrics but cause production models to fail:
-1.  **Data Leakage**: Randomly splitting data into train and test sets mixes future customer behaviors with past actions.
-2.  **Class Imbalance**: Standard classification models optimize for accuracy. With a 97:3 imbalance ratio, a dumb model predicting "never repeat" scores 97% accuracy while yielding zero utility.
-3.  **Unstructured Review Text**: Valuable sentiment signals in user reviews are often discarded because text vectorization doesn't fit standard numerical modeling tables.
+The usual random split mixes later orders into the training set, so the model learns from things it couldn't have known. I split by time instead. It trains on orders before a cutoff date and is tested on orders after it, the way it would run in production.
 
----
+## Features with a reason behind them
 
-### Engineering Solutions & Architecture
+- **Freight ratio.** Shipping cost divided by item price. Paying a lot to ship something cheap puts people off.
+- **Delivery delay.** The gap between the promised date and the real one.
+- **Review text.** TF-IDF scores for the words customers used, which pick up frustration that a star rating misses.
 
-<SalesPipelineFlow />
+## Handling 97 to 3
 
-<SalesForecastPlayground />
+I avoided synthetic oversampling because it adds noise. The random forest uses balanced class weights instead, so missing a returning customer costs more than a false alarm. I measured it with precision-recall AUC, since ROC-AUC flatters models on data this lopsided, and tuned the decision threshold on F1.
 
-#### 1. Temporal Splits for Zero Leakage
-To ensure realistic evaluation, I implemented a strict temporal split instead of standard random splits.
-*   **Training Set**: Orders placed before a specific cutoff date.
-*   **Validation & Test Set**: Orders placed after the cutoff date.
-This simulates real-world deployment: predicting future customer transactions based only on historical data.
+## Results
 
-#### 2. Advanced Feature Engineering
-I engineered features that captured operational friction and customer sentiment:
-*   **Freight Ratio**: Total freight cost divided by order item value (high shipping ratios decrease retention).
-*   **Delivery Delay Days**: Estimated delivery time minus actual delivery time.
-*   **Sentiment Vectorization**: Run a TF-IDF vectorizer on the historical text comments of customer orders, extracting top keywords and feeding their scores as features to capture frustration/delight.
-
-#### 3. Resolving the 97:3 Imbalance
-Instead of simple oversampling (SMOTE) which can introduce synthetic noise, we used cost-sensitive learning:
-*   Configured the Random Forest classifier's `class_weight="balanced"` parameter.
-*   Evaluated model performance using **Precision-Recall AUC (PR-AUC)** rather than ROC-AUC, since ROC-AUC is overly optimistic on imbalanced data.
-*   Tuned classification thresholds based on F1-score optimization, finding the point that maximizes precision at top recall bands.
-
----
-
-### Outcomes and Model Performance
-*   **Model Performance**: Achieved a **1.57x lift** over a random targeting baseline at the top-10% precision threshold.
-*   **Business Impact**: By targeting the top 10% highest-probability return customers, the marketing team can capture 38% of all repeat purchases, reducing coupon code ad expenditure by 45%.
-*   **Reproducibility**: The entire pipeline configuration (hyperparameters, splits, feature selections) is fully parameterized in a single `config.yaml` file, ensuring one-click reproduction of the full model.
+Among the 10% of customers the model ranks highest, precision is 1.57 times better than choosing at random. Splits, features and hyperparameters all live in one `config.yaml`, so anyone can reproduce the run.
