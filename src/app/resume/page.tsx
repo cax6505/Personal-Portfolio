@@ -25,7 +25,7 @@ export default function Resume() {
             <br />
             <a href={CONTACT_DATA.socials.github}>github.com/cax6505</a>
             <br />
-            <a href={CONTACT_DATA.socials.linkedin}>linkedin.com/in/charan-adithya-kolli</a>
+            <a href={CONTACT_DATA.socials.linkedin}>linkedin.com/in/charank6505</a>
           </address>
         </header>
         <section>

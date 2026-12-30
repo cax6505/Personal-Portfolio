@@ -15,7 +15,7 @@ export const HERO_DATA = {
   availabilityLabel: "Open for engineering roles & collaborations",
   socials: {
     github: "https://github.com/cax6505",
-    linkedin: "https://linkedin.com/in/charan-adithya-kolli",
+    linkedin: "https://www.linkedin.com/in/charank6505/",
     email: "mailto:charanadithya6505@gmail.com",
     phone: "tel:+917995949632",
   },
@@ -290,7 +290,7 @@ export const CONTACT_DATA = {
     "Have an engineering role, an internship opportunity, or a project to build? Drop a message below.",
   socials: {
     github: "https://github.com/cax6505",
-    linkedin: "https://linkedin.com/in/charan-adithya-kolli",
+    linkedin: "https://www.linkedin.com/in/charank6505/",
     email: "mailto:charanadithya6505@gmail.com",
   },
 } as const;
